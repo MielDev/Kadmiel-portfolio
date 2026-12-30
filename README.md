@@ -1,59 +1,38 @@
-# PortfolioKadmiel
+# Portfolio de Kadmiel Tognon
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.0.
+Portfolio personnel développé avec **Angular 21**, avec une interface publique et un panneau d'administration complet pour gérer le contenu sans toucher au code.
 
-## Development server
+## Fonctionnalités
 
-To start a local development server, run:
+- **Site public** : présentation, compétences et niveaux techniques, expériences, projets, témoignages et formulaire de contact
+- **Panneau d'administration** : tableau de bord, gestion du contenu (à propos, compétences, expériences, projets, blog, témoignages, paramètres), lecture des messages reçus et statistiques de visite (analytics)
+- **Authentification admin** par JWT, avec garde de routes côté client et intercepteur HTTP
+- **Déploiement Vercel** avec réécriture des appels `/api` vers le backend
 
-```bash
-ng serve
-```
+## Stack
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Angular 21 (composants standalone, router, forms)
+- TypeScript, RxJS
+- Font Awesome, SweetAlert2
+- Vitest pour les tests unitaires
+- Backend associé : [Backend-portfolio](https://github.com/MielDev/Backend-portfolio) (Node.js / Express / MySQL)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Démarrage
 
 ```bash
-ng generate --help
+npm install
+npm start        # serveur de développement sur http://localhost:4200
 ```
 
-## Building
+L'URL de l'API se configure dans `src/environments/environment.ts`.
 
-To build the project run:
+## Build et tests
 
 ```bash
-ng build
+npm run build    # build de production dans dist/
+npm test         # tests unitaires (Vitest)
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Licence
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+[MIT](LICENSE) © 2026 TOGNON Kadmiel
