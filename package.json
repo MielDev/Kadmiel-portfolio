@@ -30,5 +30,8 @@
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"
-  }
+  },
+  "description": "Portfolio personnel de Kadmiel Tognon \u2014 Angular 21 avec panneau d'administration",
+  "author": "TOGNON Kadmiel",
+  "license": "MIT"
 }
