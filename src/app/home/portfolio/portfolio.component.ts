@@ -442,6 +442,12 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
     return `${baseUrl}${normalized}`;
   }
 
+  /** Les fichiers /uploads (CV…) sont servis par l'API, pas par le site. */
+  getDownloadUrl(value: string | null | undefined): string {
+    if (!value) return '';
+    return /^\/?uploads\//.test(value) ? this.getPhotoUrl(value) : value;
+  }
+
   getAboutPhotoUrl(image: string | null | undefined): string {
     return this.getPhotoUrl(image);
   }

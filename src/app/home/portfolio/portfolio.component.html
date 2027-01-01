@@ -8,7 +8,7 @@
 <!-- FLOATING CTA -->
 <div class="floating-cta" *ngIf="settings?.display?.floatingCv">
   <a href="#contact" class="fcta-btn fcta-work"><i class="fa-solid fa-fire"></i> Travaillons ensemble</a>
-  <a [href]="heroData?.cv || '#'" class="fcta-btn fcta-cv" download><i class="fa-solid fa-file-lines"></i> Télécharger mon CV</a>
+  <a *ngIf="heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="fcta-btn fcta-cv" download><i class="fa-solid fa-file-lines"></i> Télécharger mon CV</a>
 </div>
 
 <!-- NAV -->
@@ -110,7 +110,7 @@
         <span class="btn-icon"><i class="fa-solid fa-paper-plane"></i></span>
         {{ settings?.hero?.cta2 || 'ME CONTACTER' }}
       </a>
-      <a [href]="heroData?.cv || '#'" class="btn btn-outline" download data-analytics="hero_cv">
+      <a *ngIf="heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="btn btn-outline" download data-analytics="hero_cv">
         <span class="btn-icon"><i class="fa-solid fa-file-lines"></i></span>
         TÉLÉCHARGER CV
       </a>
@@ -160,7 +160,7 @@
             <span class="btn-icon"><i class="fa-solid fa-paper-plane"></i></span>
             {{ availability.primary_cta_text }}
           </a>
-          <a [href]="availability.secondary_cta_url" class="btn btn-outline" download data-analytics="opportunity_cv">
+          <a [href]="getDownloadUrl(availability.secondary_cta_url)" target="_blank" rel="noopener" class="btn btn-outline" download data-analytics="opportunity_cv">
             <span class="btn-icon"><i class="fa-solid fa-file-lines"></i></span>
             {{ availability.secondary_cta_text }}
           </a>
