@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { SkillService } from '../../services/skill.service';
 import { Skill } from '../../models/skill.model';
@@ -71,14 +72,17 @@ export class CompetencesComponent implements OnInit {
     'Analytics': '#34D399',
   };
 
-  constructor(private skillService: SkillService) {}
+  constructor(
+    private skillService: SkillService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadSkills();
   }
 
   loadSkills(): void {
-    this.skillService.getSkills().subscribe({
+    this.skillService.getSkills().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (skills) => {
         this.skills = skills;
         this.applyFilters();
@@ -163,14 +167,14 @@ export class CompetencesComponent implements OnInit {
     if (!this.formData.title) return;
 
     if (this.isEditing && this.editingId) {
-      this.skillService.updateSkill(this.editingId.toString(), this.formData).subscribe({
+      this.skillService.updateSkill(this.editingId.toString(), this.formData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.loadSkills();
           this.closeModal();
         }
       });
     } else {
-      this.skillService.createSkill(this.formData).subscribe({
+      this.skillService.createSkill(this.formData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.loadSkills();
           this.closeModal();
@@ -191,7 +195,7 @@ export class CompetencesComponent implements OnInit {
 
   confirmDelete(): void {
     if (this.deleteId) {
-      this.skillService.deleteSkill(this.deleteId.toString()).subscribe({
+      this.skillService.deleteSkill(this.deleteId.toString()).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.loadSkills();
           this.closeDeleteModal();

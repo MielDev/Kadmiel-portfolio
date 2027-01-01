@@ -1,0 +1,61 @@
+<div class="content">
+  <p class="notice" *ngIf="message" [class.notice-error]="isError" role="status">{{ message }}</p>
+  <p class="notice" *ngIf="loading">Chargement…</p>
+  <button *ngIf="!loading && !form" type="button" class="btn-save-main" (click)="load()">Réessayer</button>
+
+  <form *ngIf="form as f" #searchForm="ngForm" (ngSubmit)="save()">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><div class="panel-dot"></div>Recherche active</div>
+        <button type="submit" class="btn-save-main" [disabled]="saving || searchForm.invalid">
+          <i class="fa-solid fa-floppy-disk"></i> {{ saving ? 'Enregistrement…' : 'Sauvegarder' }}
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label class="form-label" for="headline">Titre</label>
+          <input class="form-input" id="headline" name="headline" [(ngModel)]="f.headline" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="description">Texte</label>
+          <textarea class="form-textarea" id="description" name="description" rows="6" [(ngModel)]="f.description" required></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><div class="panel-dot"></div>Points clés</div>
+        <button type="button" class="bio-tag-btn" (click)="addTag()">+ Ajouter un point</button>
+      </div>
+      <div class="panel-body">
+        <p class="hint" *ngIf="f.tags.length === 0">Aucun point clé pour le moment.</p>
+        <div class="tag-row" *ngFor="let tag of f.tags; let i = index">
+          <i [class]="tag.icon || 'fa-solid fa-check'" aria-hidden="true"></i>
+          <select class="form-input" [name]="'icon' + i" [(ngModel)]="tag.icon" [attr.aria-label]="'Icône du point ' + (i + 1)">
+            <option *ngIf="isCustomIcon(tag.icon)" [value]="tag.icon">Icône actuelle</option>
+            <option *ngFor="let icon of icons" [value]="icon.value">{{ icon.label }}</option>
+          </select>
+          <input class="form-input" [name]="'text' + i" [(ngModel)]="tag.text" [attr.aria-label]="'Texte du point ' + (i + 1)">
+          <button type="button" class="photo-btn photo-btn-remove" (click)="removeTag(i)" [attr.aria-label]="'Supprimer le point ' + (i + 1)">
+            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><div class="panel-dot"></div>CV</div></div>
+      <div class="panel-body form-grid">
+        <div class="form-group">
+          <label class="form-label" for="cta2">Texte du lien</label>
+          <input class="form-input" id="cta2" name="cta2" [(ngModel)]="f.secondary_cta_text" required maxlength="255">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cvurl">Lien du CV</label>
+          <input class="form-input" id="cvurl" name="cvurl" [(ngModel)]="f.secondary_cta_url" required maxlength="255">
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

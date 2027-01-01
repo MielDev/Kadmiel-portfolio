@@ -1146,3 +1146,5 @@ a, button, .proj-card, .filter-btn, .thumb-opt, .view-btn, .search-box input, .f
     height: 130px;
   }
 }
+.featured-check{display:flex;align-items:flex-start;gap:.7rem;margin-top:1.2rem;font-size:.85rem;line-height:1.5;}
+.featured-check input{margin-top:.2rem;accent-color:var(--red);}

@@ -28,6 +28,7 @@ import { Experience } from '../../models/experience.model';
 import { TechnicalLevel } from '../../models/technical-level.model';
 import { HeroData } from '../../models/hero.model';
 import { environment } from '../../../environments/environment';
+import { PALETTES, applyThemeVars, readSavedTheme } from '../../shared/theme';
 
 @Component({
   selector: 'app-portfolio',
@@ -41,6 +42,7 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private unlisteners: (() => void)[] = [];
   private trackedSections = new Set<string>();
+  private pendingAnchor = '';
   private maxScrollDepth = 0;
   private observer?: IntersectionObserver;
 
@@ -58,8 +60,8 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
   isLoadingProjects = true;
   isLoadingSkills = true;
 
-  // Project filtering
-  selectedTag = 'Tous';
+  /** Parcours séparé en deux colonnes, du plus récent au plus ancien. */
+  pathColumns: { title: string; items: Experience[] }[] = [];
   showBackToTop = false;
 
   // ── Theme system ──────────────────────────────────────────────
@@ -67,47 +69,7 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
   showThemePanel = false;
   selectedPaletteIndex = 0;
 
-  readonly palettes = [
-    { name: 'Cyber',    primary: '#FF3B3B', secondary: '#7C3AED', icon: '🔴' },
-    { name: 'Ocean',    primary: '#06B6D4', secondary: '#6366F1', icon: '🔵' },
-    { name: 'Emerald',  primary: '#10B981', secondary: '#3B82F6', icon: '🟢' },
-    { name: 'Sunset',   primary: '#F97316', secondary: '#EC4899', icon: '🟠' },
-    { name: 'Gold',     primary: '#F59E0B', secondary: '#8B5CF6', icon: '🟡' },
-  ];
-
-  private darkVars = {
-    '--bg': '#070B14',
-    '--card-bg': '#0F172A',
-    '--card-bg-2': '#1e293b',
-    '--card-bg-3': '#090D1A',
-    '--nav-bg': 'rgba(7,11,20,0.88)',
-    '--text': '#FFFFFF',
-    '--text-muted': '#CBD5E1',
-    '--text-dim': '#94A3B8',
-    '--border': 'rgba(255,255,255,0.06)',
-    '--border-md': 'rgba(255,255,255,0.08)',
-    '--border-light': 'rgba(255,255,255,0.12)',
-    '--mobile-menu-bg': 'rgba(7,11,20,0.97)',
-    '--input-bg': '#0F172A',
-    '--shadow-color': 'rgba(0,0,0,0.4)',
-  };
-
-  private lightVars = {
-    '--bg': '#F8FAFC',
-    '--card-bg': '#FFFFFF',
-    '--card-bg-2': '#E2E8F0',
-    '--card-bg-3': '#F1F5F9',
-    '--nav-bg': 'rgba(248,250,252,0.92)',
-    '--text': '#0F172A',
-    '--text-muted': '#334155',
-    '--text-dim': '#475569',
-    '--border': 'rgba(0,0,0,0.07)',
-    '--border-md': 'rgba(0,0,0,0.1)',
-    '--border-light': 'rgba(0,0,0,0.15)',
-    '--mobile-menu-bg': 'rgba(248,250,252,0.98)',
-    '--input-bg': '#F8FAFC',
-    '--shadow-color': 'rgba(0,0,0,0.1)',
-  };
+  readonly palettes = PALETTES.map(p => ({ ...p }));
 
   toggleDark(): void {
     this.isDark = !this.isDark;
@@ -124,14 +86,7 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   applyTheme(): void {
-    const root = document.documentElement;
-    const modeVars = this.isDark ? this.darkVars : this.lightVars;
-    const palette = this.palettes[this.selectedPaletteIndex];
-
-    Object.entries(modeVars).forEach(([k, v]) => root.style.setProperty(k, v));
-    root.style.setProperty('--red', palette.primary);
-    root.style.setProperty('--violet', palette.secondary);
-    root.setAttribute('data-theme', this.isDark ? 'dark' : 'light');
+    applyThemeVars(this.isDark, this.palettes[this.selectedPaletteIndex]);
 
     // Persist
     localStorage.setItem('kt-theme-dark', String(this.isDark));
@@ -139,27 +94,37 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private loadSavedTheme(): void {
-    const savedDark = localStorage.getItem('kt-theme-dark');
-    const savedPalette = localStorage.getItem('kt-theme-palette');
-    if (savedDark !== null) this.isDark = savedDark === 'true';
-    if (savedPalette !== null) this.selectedPaletteIndex = parseInt(savedPalette, 10) || 0;
+    const saved = readSavedTheme();
+    if (saved.isDark !== null) this.isDark = saved.isDark;
+    this.selectedPaletteIndex = saved.paletteIndex;
     this.applyTheme();
   }
   // ─────────────────────────────────────────────────────────────
 
-  get uniqueProjectTags(): string[] {
-    const tags = new Set<string>();
-    this.projects.forEach(p => (p.tags || []).forEach(t => tags.add(t)));
-    return ['Tous', ...Array.from(tags)];
+  get featuredProjects(): Project[] {
+    return this.projects.filter(p => p.featured);
   }
 
-  get filteredProjects(): Project[] {
-    if (this.selectedTag === 'Tous') return this.projects;
-    return this.projects.filter(p => (p.tags || []).includes(this.selectedTag));
+  get otherProjects(): Project[] {
+    return this.projects.filter(p => !p.featured);
   }
 
-  selectTag(tag: string): void {
-    this.selectedTag = tag;
+  /** Projets où au moins une technologie de la compétence a servi (3 au maximum). */
+  projectsUsing(skill: Skill): string[] {
+    const techs = new Set((skill.technologies || []).map(t => t.toLowerCase()));
+    return [...this.featuredProjects, ...this.otherProjects]
+      .filter(p => (p.tags || []).some(tag => techs.has(tag.toLowerCase())))
+      .slice(0, 3)
+      .map(p => p.title);
+  }
+
+  /** Les compétences appuyées par le plus de projets passent en premier. */
+  get sortedSkills(): Skill[] {
+    return [...this.skills].sort((a, b) => this.projectsUsing(b).length - this.projectsUsing(a).length);
+  }
+
+  get softSkills(): TechnicalLevel[] {
+    return this.technicalLevels.filter(level => level.type === 'soft');
   }
 
   scrollToTop(): void {
@@ -240,10 +205,18 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.pendingAnchor = location.hash.slice(1);
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      this.unlisteners.push(this.renderer.listen('window', event, () => { this.pendingAnchor = ''; }));
+    }
     this.loadSavedTheme();
     this.loadData();
     this.loadSettings();
     this.analyticsService.track('pageview').subscribe();
+  }
+
+  openCookiePreferences(): void {
+    this.analyticsService.openPreferences();
   }
 
   private loadSettings(): void {
@@ -389,7 +362,12 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     this.experienceService.getExperiences().subscribe({
       next: data => {
-        this.experiences = Array.isArray(data) ? data.map(exp => this.normalizeExperience(exp)) : [];
+        this.experiences = (Array.isArray(data) ? data.map(exp => this.normalizeExperience(exp)) : [])
+          .sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
+        this.pathColumns = [
+          { title: 'Expérience', items: this.experiences.filter(exp => !this.isEducation(exp)) },
+          { title: 'Formation', items: this.experiences.filter(exp => this.isEducation(exp)) },
+        ];
         this.refreshReveals();
       },
       error: err => this.handleSectionLoadError('experiences', err),
@@ -415,6 +393,11 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: err => this.handleSectionLoadError('availability', err),
     });
+  }
+
+  private isEducation(exp: Experience): boolean {
+    if (exp.type) return exp.type === 'edu';
+    return /licence|baccalaur|certificat|master|bts|dipl[oô]me|[ée]tudiant/i.test(exp.title);
   }
 
   private normalizeExperience(exp: Experience): Experience {
@@ -568,9 +551,19 @@ export class PortfolioComponent implements OnInit, AfterViewInit, OnDestroy {
     this.refreshReveals();
   }
 
+  /**
+   * Arrivée sur un lien du type /#experience : les contenus chargés ensuite décalent la page.
+   * On se recale sur la section visée, jusqu'à ce que le visiteur prenne la main.
+   */
+  private keepAnchorInView(): void {
+    if (!this.pendingAnchor) return;
+    document.getElementById(this.pendingAnchor)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+
   private refreshReveals(): void {
     // Force la détection des changements pour être sûr que le DOM est à jour
     this.cdr.detectChanges();
+    this.keepAnchorInView();
 
     setTimeout(() => {
       const reveals = this.el.nativeElement.querySelectorAll('.reveal:not(.visible)');

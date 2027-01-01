@@ -12,6 +12,11 @@ export interface Project {
   status?: 'live' | 'pause' | 'archive';
   year?: string;
   views?: number;
+  featured?: boolean | number;
+  // Étude de cas, affichée pour les projets phares
+  context?: string | null;
+  my_role?: string | null;
+  outcome?: string | null;
   cat?: string;
   icon?: string;
   bg?: string;

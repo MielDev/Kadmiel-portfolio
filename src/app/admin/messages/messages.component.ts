@@ -1,5 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from '../../services/message.service';
 import { Message } from '../../models/message.model';
@@ -37,7 +38,10 @@ export class MessagesComponent implements OnInit, OnDestroy {
   // Constants
   private readonly AV_COLORS = ['#7C3AED', '#FF3B3B', '#38BDF8', '#22C55E', '#FBBF24', '#FB923C', '#F472B6', '#A78BFA', '#34D399', '#60A5FA'];
 
-  constructor(private messageService: MessageService) {}
+  constructor(
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.refresh();
@@ -51,7 +55,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.error = null;
 
-    this.messageService.getMessages().subscribe({
+    this.messageService.getMessages().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (messages) => {
         this.messages = messages;
         this.applyFilter();
@@ -110,6 +114,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
   // Actions
   openMsg(message: Message): void {
+    if (this.selectedId !== message.id) this.replyText = '';
     this.selectedId = message.id;
     this.selectedMessage = message;
     
@@ -148,7 +153,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   }
 
   private updateStatus(message: Message, status: string): void {
-    this.messageService.updateStatus(message.id, status).subscribe({
+    this.messageService.updateStatus(message.id, status).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => {
         message.status = status;
         this.applyFilter();
@@ -175,7 +180,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   confirmDelete(): void {
     if (!this.deleteTarget) return;
     const id = String(this.deleteTarget.id);
-    this.messageService.deleteMessage(id).subscribe({
+    this.messageService.deleteMessage(id).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => {
         if (this.selectedId === this.deleteTarget?.id) {
           this.selectedId = null;
@@ -211,6 +216,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       this.clearSelection();
       this.applyFilter();
       this.showToast('Messages marqués comme lus.', 'success');
+      this.cdr.markForCheck();
     });
   }
 
@@ -223,6 +229,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       this.clearSelection();
       this.applyFilter();
       this.showToast(`Messages supprimés.`, 'info');
+      this.cdr.markForCheck();
     });
   }
 
@@ -233,20 +240,26 @@ export class MessagesComponent implements OnInit, OnDestroy {
     }
   }
 
-  sendReply(): void {
+  // La réponse part depuis la messagerie de l'administrateur : on n'annonce donc pas
+  // d'envoi, et le texte reste affiché au cas où la messagerie ne s'ouvre pas.
+  sendReply(message: Message): void {
     if (!this.replyText.trim()) {
-      this.showToast('Rédigez une réponse avant d\'envoyer.', 'error');
+      this.showToast('Rédigez une réponse avant de continuer.', 'error');
       return;
     }
-    // Simulation d'envoi
-    this.showToast(`Réponse envoyée à ${this.selectedMessage?.name || this.viewTarget?.name} !`, 'success');
-    this.replyText = '';
+    this.replyByEmail(message, this.replyText.trim());
   }
 
-  replyByEmail(): void {
-    const msg = this.selectedMessage || this.viewTarget;
-    if (!msg) return;
-    window.open(`mailto:${msg.email}?subject=Re: ${msg.subject}`, '_blank');
+  replyByEmail(message: Message, body = ''): void {
+    window.open(this.buildMailto(message, body), '_blank');
+    this.showToast('Votre messagerie s\'ouvre : envoyez la réponse depuis celle-ci.', 'info');
+  }
+
+  private buildMailto(message: Message, body: string): string {
+    const to = encodeURIComponent(message.email).replace('%40', '@');
+    const subject = encodeURIComponent(`Re: ${message.subject || 'Votre message'}`);
+    const text = body ? `&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}` : '';
+    return `mailto:${to}?subject=${subject}${text}`;
   }
 
   // Helpers
@@ -267,6 +280,9 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.toastMessage = msg;
     this.toastType = type;
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
-    this.toastTimeout = setTimeout(() => this.toastMessage = null, 3200);
+    this.toastTimeout = setTimeout(() => {
+      this.toastMessage = null;
+      this.cdr.markForCheck();
+    }, 3200);
   }
 }

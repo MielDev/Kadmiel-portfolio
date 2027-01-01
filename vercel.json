@@ -4,11 +4,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://apis.episoletudiantedumans.fr/api/:path*"
+      "destination": "https://api.kadmieltognon.fr/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://apis.episoletudiantedumans.fr/uploads/:path*"
+      "destination": "https://api.kadmieltognon.fr/uploads/:path*"
     },
     {
       "source": "/(.*)",

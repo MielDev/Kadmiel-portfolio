@@ -1,0 +1,75 @@
+<article class="legal">
+  <a routerLink="/" class="legal-back">← Retour au portfolio</a>
+  <h1>Politique de confidentialité</h1>
+  <p class="legal-date">Mise à jour : 1<sup>er</sup> janvier 2027</p>
+
+  <p>
+    Kadmiel Tognon est responsable des données traitées par ce site.
+    Elles ne sont ni vendues, ni utilisées pour de la publicité.
+  </p>
+
+  <h2>Quand vous envoyez un message</h2>
+  <ul>
+    <li><strong>Données :</strong> votre nom, votre email, le sujet et le contenu du message. Tous ces champs sont nécessaires pour vous répondre.</li>
+    <li><strong>But :</strong> lire votre demande et y répondre.</li>
+    <li><strong>Base légale :</strong> l'intérêt légitime à répondre aux personnes qui prennent contact.</li>
+    <li><strong>Durée :</strong> 24 mois au maximum après réception.</li>
+  </ul>
+
+  <h2>Si vous acceptez les statistiques</h2>
+  <p>Rien n'est mesuré sans votre accord. Si vous acceptez :</p>
+  <ul>
+    <li>
+      <strong>Statistiques du site :</strong> pages et sections vues, clics, site de provenance, pays, type d'appareil,
+      navigateur, date et numéro aléatoire de visiteur. Votre adresse IP sert à déduire le pays, puis n'est pas enregistrée
+      dans ces statistiques. Durée : 13 mois.
+    </li>
+    <li>
+      <strong>Google Analytics :</strong> Google reçoit des informations sur votre visite et dépose des cookies
+      (<code>_ga</code>). Les fonctions publicitaires sont désactivées.
+    </li>
+    <li><strong>But :</strong> comprendre ce qui intéresse les visiteurs et améliorer le site.</li>
+    <li><strong>Base légale :</strong> votre consentement.</li>
+  </ul>
+  <p>
+    Votre choix est redemandé au bout de 6 mois. Si vous retirez votre accord, les statistiques du site liées à votre
+    navigateur sont effacées, ainsi que les cookies de Google Analytics.
+  </p>
+  <p><button type="button" class="legal-button" (click)="openCookiePreferences()">Gérer les cookies</button></p>
+
+  <h2>Journaux techniques</h2>
+  <p>
+    Comme tout serveur web, celui-ci note les connexions (adresse IP, date, page demandée, navigateur) pour assurer la
+    sécurité et corriger les pannes. Base légale : l'intérêt légitime à protéger le site. Durée : 12 mois au maximum.
+  </p>
+
+  <h2>Qui reçoit ces données</h2>
+  <ul>
+    <li>Kadmiel Tognon.</li>
+    <li>Hostinger, qui héberge le site et sa base de données.</li>
+    <li>Google, pour la messagerie qui reçoit les messages, et pour Google Analytics si vous l'acceptez.</li>
+  </ul>
+  <p>
+    Google peut traiter des données aux États-Unis. Ces transferts sont encadrés par le Data Privacy Framework
+    entre l'Union européenne et les États-Unis.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur utilisation
+    ou leur portabilité, vous opposer à leur utilisation et retirer votre consentement à tout moment.
+  </p>
+  <p>
+    Écrivez à
+    @if (email$ | async; as email) {
+      <a [href]="'mailto:' + email">{{ email }}</a>.
+    } @else {
+      Kadmiel Tognon avec le <a routerLink="/" fragment="contact">formulaire de contact</a>.
+    }
+    Vous recevrez une réponse dans un délai d'un mois.
+  </p>
+  <p>
+    Si la réponse ne vous convient pas, vous pouvez adresser une réclamation à la
+    <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.
+  </p>
+</article>

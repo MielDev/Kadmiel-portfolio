@@ -1,5 +1,6 @@
-import { Component, AfterViewInit, ElementRef, ViewChild, HostListener, Inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, AfterViewInit, ElementRef, ViewChild, HostListener, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
@@ -43,7 +44,8 @@ export class LoginComponent implements AfterViewInit {
     private authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
-    @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private cdr: ChangeDetectorRef
   ) {
     this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/admin/dashboard';
     if (isPlatformBrowser(this.platformId)) {
@@ -110,6 +112,7 @@ export class LoginComponent implements AfterViewInit {
         background: Math.random() > 0.5 ? 'var(--violet)' : 'var(--red)'
       });
     }
+    this.cdr.markForCheck();
   }
 
   togglePwd(): void {
@@ -131,7 +134,7 @@ export class LoginComponent implements AfterViewInit {
     this.isSubmitting = true;
     this.error = null;
 
-    this.authService.login(this.username, this.password).subscribe({
+    this.authService.login(this.username, this.password).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => {
         this.loginSuccess = true;
         this.isSubmitting = false;

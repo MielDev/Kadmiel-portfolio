@@ -116,7 +116,8 @@
 
 <!-- ══ ADD/EDIT MODAL ══ -->
 <div class="modal-backdrop" [class.open]="isModalOpen" (click)="$event.target === modalBackdrop && closeModal()" #modalBackdrop>
-  <div class="modal">
+  <!-- stopPropagation : sinon le « false » du fond annule le clic sur la case à cocher -->
+  <div class="modal" (click)="$event.stopPropagation()">
     <div class="modal-head">
       <div class="modal-title">
         <div class="modal-title-dot"></div>
@@ -183,6 +184,24 @@
         <div class="form-group" style="margin-bottom:0;">
           <div class="form-label">Demo URL</div>
           <input class="form-input" [(ngModel)]="fDemoUrl" type="url" placeholder="https://demo.com/...">
+        </div>
+      </div>
+      <label class="featured-check">
+        <input type="checkbox" [(ngModel)]="fFeatured">
+        <span>Projet phare : affiché en grand en haut de la section Projets (2 ou 3 au maximum)</span>
+      </label>
+      <div *ngIf="fFeatured" style="margin-top:1.2rem;">
+        <div class="form-group">
+          <label class="form-label" for="f-context">Le besoin</label>
+          <textarea class="form-textarea" id="f-context" [(ngModel)]="fContext" placeholder="Quel problème fallait-il résoudre, et pour qui ?"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-role">Mon rôle</label>
+          <textarea class="form-textarea" id="f-role" [(ngModel)]="fMyRole" placeholder="Ce que tu as fait toi-même"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-outcome">Le résultat</label>
+          <textarea class="form-textarea" id="f-outcome" [(ngModel)]="fOutcome" placeholder="Ce qui a été livré ou amélioré"></textarea>
         </div>
       </div>
     </div>

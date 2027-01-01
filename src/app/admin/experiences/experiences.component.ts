@@ -1,5 +1,6 @@
-import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ExperienceService } from '../../services/experience.service';
 import { Experience } from '../../models/experience.model';
@@ -69,7 +70,10 @@ export class ExperiencesComponent implements OnInit, AfterViewInit {
   // Cursor coordinates
   mx = 0; my = 0; rx = 0; ry = 0;
 
-  constructor(private experienceService: ExperienceService) {}
+  constructor(
+    private experienceService: ExperienceService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadExperiences();
@@ -81,7 +85,7 @@ export class ExperiencesComponent implements OnInit, AfterViewInit {
 
   loadExperiences(): void {
     this.isLoading = true;
-    this.experienceService.getExperiences().subscribe({
+    this.experienceService.getExperiences().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (data) => {
         this.experiences = data.map(exp => ({
           ...exp,
@@ -280,6 +284,7 @@ export class ExperiencesComponent implements OnInit, AfterViewInit {
     const reader = new FileReader();
     reader.onload = (e: ProgressEvent<FileReader>) => {
       this.formData.image = String(e.target?.result || '');
+      this.cdr.markForCheck();
     };
     reader.readAsDataURL(file);
   }
@@ -327,7 +332,7 @@ export class ExperiencesComponent implements OnInit, AfterViewInit {
     const experienceData = this.buildExperiencePayload();
 
     if (this.editingExperience && this.editingExperience.id) {
-      this.experienceService.updateExperience(this.editingExperience.id.toString(), experienceData).subscribe({
+      this.experienceService.updateExperience(this.editingExperience.id.toString(), experienceData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.loadExperiences();
           this.closeModal();
@@ -335,7 +340,7 @@ export class ExperiencesComponent implements OnInit, AfterViewInit {
         error: (err) => console.error('Error updating experience', err)
       });
     } else {
-      this.experienceService.createExperience(experienceData).subscribe({
+      this.experienceService.createExperience(experienceData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.loadExperiences();
           this.closeModal();
@@ -357,7 +362,7 @@ export class ExperiencesComponent implements OnInit, AfterViewInit {
 
   confirmDelete(): void {
     if (this.experienceToDelete && this.experienceToDelete.id) {
-      this.experienceService.deleteExperience(this.experienceToDelete.id.toString()).subscribe({
+      this.experienceService.deleteExperience(this.experienceToDelete.id.toString()).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.loadExperiences();
           this.closeDeleteModal();

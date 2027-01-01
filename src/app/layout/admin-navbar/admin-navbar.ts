@@ -62,11 +62,10 @@ export class AdminNavbarComponent implements OnInit, OnDestroy {
     if (url.includes('dashboard')) this.currentPage = 'Accueil';
     else if (url.includes('projets')) this.currentPage = 'Projets';
     else if (url.includes('messages')) this.currentPage = 'Messages';
-    else if (url.includes('blog')) this.currentPage = 'Blog';
+    else if (url.includes('recherche')) this.currentPage = 'Recherche active';
     else if (url.includes('competences')) this.currentPage = 'Compétences';
     else if (url.includes('experiences')) this.currentPage = 'Expériences';
     else if (url.includes('apropos')) this.currentPage = 'Profil';
-    else if (url.includes('temoignages')) this.currentPage = 'Témoignages';
     else if (url.includes('parametres')) this.currentPage = 'Paramètres';
     else if (url.includes('analytics')) this.currentPage = 'Analytics';
   }

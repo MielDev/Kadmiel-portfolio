@@ -1,9 +1,10 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, ViewportScroller } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, OnDestroy, afterNextRender } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { SettingsService } from '../../services/settings.service';
+import { applySavedTheme } from '../../shared/theme';
 
 interface DocumentRow {
   title: string;
@@ -34,7 +35,7 @@ interface DigitalBlock {
   templateUrl: './digital-folder.component.html',
   styleUrl: './digital-folder.component.css',
 })
-export class DigitalFolderComponent implements OnInit, AfterViewInit {
+export class DigitalFolderComponent implements OnInit, AfterViewInit, OnDestroy {
   searchQuery = '';
   showScrollTop = false;
 
@@ -396,8 +397,21 @@ export class DigitalFolderComponent implements OnInit, AfterViewInit {
   constructor(
     private readonly titleService: Title,
     private readonly meta: Meta,
-    private readonly settingsService: SettingsService
-  ) {}
+    private readonly settingsService: SettingsService,
+    private readonly viewportScroller: ViewportScroller
+  ) {
+    applySavedTheme();
+    // Les liens vers un bloc s'arrêtent sous le menu, qui reste collé en haut.
+    this.viewportScroller.setOffset(() => [0, document.querySelector<HTMLElement>('.df-nav')?.offsetHeight ?? 0]);
+    // Le routeur garde la position de défilement : on repart du haut, sauf lien vers un bloc.
+    afterNextRender(() => {
+      if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.viewportScroller.setOffset([0, 0]);
+  }
 
   ngAfterViewInit(): void {
     this.onScroll();
@@ -505,13 +519,9 @@ export class DigitalFolderComponent implements OnInit, AfterViewInit {
     if (typeof document === 'undefined') return;
 
     const root = document.documentElement;
-    const colors = settings?.colors || {};
     const typography = settings?.typography || {};
 
-    if (colors.bg) root.style.setProperty('--bg', colors.bg);
-    if (colors.primary) root.style.setProperty('--red', colors.primary);
-    if (colors.secondary) root.style.setProperty('--violet', colors.secondary);
-    if (colors.text) root.style.setProperty('--text', colors.text);
+    applySavedTheme(settings);
 
     if (typography.titleFont) {
       const font =

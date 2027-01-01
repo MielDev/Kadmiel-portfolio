@@ -1,14 +1,3 @@
-<div class="public-layout">
-  <header *ngIf="!isLoginPage()">
-    <nav>
-      <a routerLink="/">Portfolio</a>
-      <a routerLink="/admin/login">Connexion Admin</a>
-    </nav>
-  </header>
-  <main>
-    <router-outlet></router-outlet>
-  </main>
-  <footer *ngIf="!isLoginPage()">
-    <p>&copy; 2026 Portfolio</p>
-  </footer>
-</div>
+<main>
+  <router-outlet></router-outlet>
+</main>

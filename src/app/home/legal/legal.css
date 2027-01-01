@@ -1,0 +1,41 @@
+.legal {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.legal h1 {
+  margin: 1.5rem 0 1rem;
+  color: var(--text);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.legal h2 {
+  margin: 2.2rem 0 0.6rem;
+  color: var(--text);
+  font-size: 1.2rem;
+}
+
+.legal p,
+.legal ul { margin-bottom: 0.9rem; }
+
+.legal ul { padding-left: 1.25rem; }
+.legal li { margin-bottom: 0.45rem; }
+.legal strong { color: var(--text); }
+.legal a { color: var(--text); overflow-wrap: anywhere; }
+.legal-date { color: var(--text-dim); font-size: 0.9rem; }
+
+.legal-button {
+  padding: 0.65rem 1.1rem;
+  border: 1px solid var(--text-dim);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.legal-button:hover { border-color: var(--text); }

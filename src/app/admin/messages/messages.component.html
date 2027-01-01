@@ -144,7 +144,7 @@
                 <ng-container *ngIf="selectedMessage.status !== 'starred'"><i class="fa-solid fa-star"></i> Favoris</ng-container>
               </button>
               <button class="dab-btn" (click)="toggleArchive(selectedMessage)"><i class="fa-solid fa-box-archive"></i> Archiver</button>
-              <button class="dab-btn" (click)="replyByEmail()"><i class="fa-solid fa-arrow-up-right-from-square"></i> Email</button>
+              <button class="dab-btn" (click)="replyByEmail(selectedMessage)"><i class="fa-solid fa-arrow-up-right-from-square"></i> Email</button>
               <button class="dab-btn dab-del" (click)="openDelete(selectedMessage)"><i class="fa-solid fa-trash"></i> Supprimer</button>
             </div>
             <div class="detail-head">
@@ -175,7 +175,7 @@
             <div class="detail-footer">
               <textarea class="reply-textarea" [(ngModel)]="replyText" placeholder="Écrire une réponse à ce message…" (input)="updateReplyChar()"></textarea>
               <div class="reply-actions">
-                <button class="btn-reply" (click)="sendReply()"><span><i class="fa-solid fa-paper-plane"></i> Répondre</span></button>
+                <button class="btn-reply" (click)="sendReply(selectedMessage)"><span><i class="fa-solid fa-paper-plane"></i> Répondre</span></button>
                 <button class="reply-tool-btn" title="Formater"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
                 <button class="reply-tool-btn" title="Joindre fichier"><i class="fa-solid fa-paperclip"></i></button>
                 <button class="reply-tool-btn" title="Réactions"><i class="fa-solid fa-face-smile"></i></button>
@@ -213,7 +213,7 @@
     </div>
     <div class="detail-footer">
       <div class="reply-actions">
-        <button class="dab-btn" (click)="replyByEmail()"><i class="fa-solid fa-arrow-up-right-from-square"></i> Répondre par Email</button>
+        <button class="dab-btn" *ngIf="viewTarget" (click)="replyByEmail(viewTarget)"><i class="fa-solid fa-arrow-up-right-from-square"></i> Répondre par Email</button>
         <button class="btn-cancel" (click)="closeView()">Fermer</button>
       </div>
     </div>

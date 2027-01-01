@@ -1,0 +1,35 @@
+<article class="legal">
+  <a routerLink="/" class="legal-back">← Retour au portfolio</a>
+  <h1>Mentions légales</h1>
+
+  <h2>Éditeur du site</h2>
+  <p>
+    Ce site est le portfolio personnel de Kadmiel Tognon, qui l'édite à titre non professionnel
+    et assure la responsabilité de sa publication.
+  </p>
+  <p>
+    Contact :
+    @if (email$ | async; as email) {
+      <a [href]="'mailto:' + email">{{ email }}</a>
+    } @else {
+      <a routerLink="/" fragment="contact">formulaire de contact</a>
+    }
+  </p>
+
+  <h2>Hébergeur</h2>
+  <p>
+    Hostinger International Ltd<br>
+    61 Lordou Vironos Street, 6023 Larnaca, Chypre<br>
+    <a href="https://www.hostinger.com/fr/contact" target="_blank" rel="noopener">Contacter Hostinger</a>
+  </p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>
+    Sauf indication contraire, les textes, les visuels et le code présentés ici appartiennent à Kadmiel Tognon.
+    Les marques, logos et documents de tiers restent la propriété de leurs auteurs.
+    Pour signaler un contenu, utilisez l'adresse ci-dessus.
+  </p>
+
+  <h2>Données personnelles</h2>
+  <p>Leur utilisation est expliquée dans la <a routerLink="/confidentialite">politique de confidentialité</a>.</p>
+</article>

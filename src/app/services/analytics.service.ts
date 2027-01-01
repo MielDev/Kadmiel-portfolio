@@ -1,7 +1,7 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of, BehaviorSubject } from 'rxjs';
+import { Observable, catchError, finalize, map, of, BehaviorSubject, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 
@@ -27,21 +27,12 @@ export interface TrackPayload {
   utm_term: string | null;
   country: string | null;
   device: string | null;
-  user_agent: string | null;
-  language: string | null;
-  timezone: string | null;
-  screen_width: number | null;
-  screen_height: number | null;
   session_id: string | null;
-  color_scheme: string | null;
-  device_memory: number | null;
-  hardware_concurrency: number | null;
-  ad_interests: string[] | null;
-  ad_click_source: string | null;
-  retargeting_eligible: boolean;
 }
 
 /**
+ * Rien n'est envoyé (API ou Google) tant que le visiteur n'a pas accepté.
+ *
  * SSR-safe: every browser API (localStorage, window, document, navigator, crypto)
  * is guarded by `isPlatformBrowser`. On the server, `track()` is a no-op so the
  * prerender step doesn't crash and doesn't pollute analytics with bot hits.
@@ -51,8 +42,12 @@ export interface TrackPayload {
 })
 export class AnalyticsService {
   private readonly storageKey = 'analytics_consent';
+  private readonly consentDateKey = 'analytics_consent_date';
   private readonly sessionKey = 'analytics_session_id';
+  private readonly consentMaxAgeMs = 182 * 24 * 60 * 60 * 1000; // choix redemandé après 6 mois
+  private readonly gtmId = 'GTM-M4F2TWKB';
   private readonly apiUrl = `${environment.apiUrl}/analytics/track`;
+  private readonly forgetUrl = `${environment.apiUrl}/analytics/forget`;
   private readonly statsUrl = `${environment.apiUrl}/analytics/stats`;
   private readonly overviewUrl = `${environment.apiUrl}/analytics/overview`;
   private readonly dailyUrl = `${environment.apiUrl}/analytics/daily`;
@@ -67,19 +62,27 @@ export class AnalyticsService {
 
   private lastTrackedEvent: { type: string; path: string; time: number } | null = null;
   private consentSubject: BehaviorSubject<boolean | null>;
-  private viewedSections: Set<string> = new Set();
+  private readonly openPreferencesSubject = new Subject<void>();
+  readonly openPreferences$ = this.openPreferencesSubject.asObservable();
+  private gtmLoaded = false;
   private readonly isBrowser: boolean;
 
   constructor(private http: HttpClient, @Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
     const initialConsent = this.getInitialConsent();
     this.consentSubject = new BehaviorSubject<boolean | null>(initialConsent);
-    if (initialConsent !== null) this.updateGoogleConsent(initialConsent);
+    if (initialConsent) this.loadGoogleTagManager();
   }
 
   private getInitialConsent(): boolean | null {
     if (!this.isBrowser) return null;
     const v = localStorage.getItem(this.storageKey);
+    const date = Number(localStorage.getItem(this.consentDateKey));
+    // Choix trop ancien, ou donné avant l'information complète (sans date) : on redemande.
+    if (!date || Date.now() - date > this.consentMaxAgeMs) {
+      [this.storageKey, this.consentDateKey, this.sessionKey].forEach((k) => localStorage.removeItem(k));
+      return null;
+    }
     if (v === 'true') return true;
     if (v === 'false') return false;
     return null;
@@ -93,17 +96,58 @@ export class AnalyticsService {
     return this.consentSubject.value === true;
   }
 
+  openPreferences(): void {
+    this.openPreferencesSubject.next();
+  }
+
   setConsent(consent: boolean): void {
-    if (this.isBrowser) localStorage.setItem(this.storageKey, String(consent));
+    const previous = this.consentSubject.value;
+    if (this.isBrowser) {
+      localStorage.setItem(this.storageKey, String(consent));
+      localStorage.setItem(this.consentDateKey, String(Date.now()));
+    }
     this.consentSubject.next(consent);
-    this.updateGoogleConsent(consent);
+
+    if (consent && previous !== true) {
+      this.loadGoogleTagManager();
+      this.track('pageview').subscribe();
+    } else if (!consent) {
+      this.forgetVisitor();
+    }
+  }
+
+  /** Retrait de l'accord : efface l'identifiant, les visites liées et les cookies Google. */
+  private forgetVisitor(): void {
+    if (!this.isBrowser) return;
+
+    const sessionId = localStorage.getItem(this.sessionKey);
+    localStorage.removeItem(this.sessionKey);
+    this.deleteGoogleCookies();
+
+    // Un script déjà chargé ne peut pas être retiré : seul un rechargement l'arrête.
+    const reloadIfNeeded = () => {
+      if (!this.gtmLoaded) return;
+      this.deleteGoogleCookies();
+      window.location.reload();
+    };
+
+    if (!sessionId) {
+      reloadIfNeeded();
+      return;
+    }
+    this.http
+      .post(this.forgetUrl, { session_id: sessionId })
+      .pipe(finalize(reloadIfNeeded))
+      .subscribe({ error: (error) => this.logAnalyticsError('Failed to forget visitor', error) });
   }
 
   track(eventType: AnalyticsEventType | string, partial: Partial<TrackPayload> = {}): Observable<boolean> {
     // No-op during SSR / prerender. Real users will track on hydration.
     if (!this.isBrowser) return of(false);
 
-    const consent = this.getConsent();
+    // Sans accord, aucune statistique n'est envoyée.
+    if (!this.getConsent()) return of(false);
+
     const url = new URL(window.location.href);
     const device = this.getDeviceType();
 
@@ -118,15 +162,11 @@ export class AnalyticsService {
     const computedSource =
       strOrNull(partial.source) ?? utmSource ?? this.tryGetHostname(referrer) ?? 'direct';
 
-    if (eventType === 'section_view' && partial.path) {
-      this.viewedSections.add(partial.path.replace('/', ''));
-    }
-
     const payload: TrackPayload = {
-      consent_analytics: consent,
+      consent_analytics: true,
       event_type: strOrNull(eventType) ?? String(eventType),
       page: strOrNull(partial.page) ?? strOrNull(url.pathname),
-      path: strOrNull(partial.path) ?? strOrNull(url.pathname + url.search + url.hash),
+      path: strOrNull(partial.path) ?? strOrNull(url.pathname + url.hash),
       source: computedSource,
       referrer,
       utm_source: utmSource,
@@ -136,26 +176,7 @@ export class AnalyticsService {
       utm_term: strOrNull(partial.utm_term) ?? strOrNull(url.searchParams.get('utm_term')),
       country: strOrNull(partial.country),
       device: strOrNull(partial.device) ?? strOrNull(device),
-      user_agent: consent ? strOrNull(partial.user_agent) ?? strOrNull(navigator.userAgent) : null,
-      language: consent ? strOrNull(partial.language) ?? strOrNull(navigator.language) : null,
-      timezone: consent
-        ? strOrNull(partial.timezone) ?? strOrNull(Intl.DateTimeFormat().resolvedOptions().timeZone)
-        : null,
-      screen_width: consent ? partial.screen_width ?? window.screen?.width ?? null : null,
-      screen_height: consent ? partial.screen_height ?? window.screen?.height ?? null : null,
-      session_id: consent ? partial.session_id ?? this.getSessionId() : null,
-      color_scheme: consent
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light'
-        : null,
-      device_memory: consent ? (navigator as any).deviceMemory || null : null,
-      hardware_concurrency: consent ? navigator.hardwareConcurrency || null : null,
-      ad_interests: consent ? Array.from(this.viewedSections) : null,
-      ad_click_source: consent
-        ? url.searchParams.get('gclid') || url.searchParams.get('fbclid') || null
-        : null,
-      retargeting_eligible: consent && this.viewedSections.size >= 3,
+      session_id: partial.session_id ?? this.getSessionId(),
     };
 
     const now = Date.now();
@@ -321,19 +342,41 @@ export class AnalyticsService {
     return id;
   }
 
-  private updateGoogleConsent(consent: boolean): void {
-    if (!this.isBrowser) return;
+  private loadGoogleTagManager(): void {
+    if (!this.isBrowser || this.gtmLoaded) return;
+    this.gtmLoaded = true;
 
-    const gtag = (window as Window & {
-      gtag?: (...args: unknown[]) => void;
-    }).gtag;
+    const w = window as Window & { dataLayer?: unknown[] };
+    const dataLayer = (w.dataLayer = w.dataLayer || []);
+    // Google attend l'objet `arguments`, pas un tableau.
+    function gtag(..._args: unknown[]): void {
+      dataLayer.push(arguments);
+    }
 
-    gtag?.('consent', 'update', {
-      analytics_storage: consent ? 'granted' : 'denied',
+    gtag('consent', 'default', {
+      analytics_storage: 'granted',
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     });
+    dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${this.gtmId}`;
+    document.head.appendChild(script);
+  }
+
+  private deleteGoogleCookies(): void {
+    const host = window.location.hostname;
+    const domains = ['', `; domain=${host}`, `; domain=.${host.split('.').slice(-2).join('.')}`];
+    document.cookie
+      .split(';')
+      .map((c) => c.split('=')[0].trim())
+      .filter((name) => /^_g(a|id|at)/.test(name))
+      .forEach((name) =>
+        domains.forEach((d) => (document.cookie = `${name}=; Max-Age=0; path=/${d}`))
+      );
   }
 
   private generateId(): string {

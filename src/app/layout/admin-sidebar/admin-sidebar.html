@@ -21,8 +21,8 @@
     <span class="nav-icon"><i class="ri-mail-line"></i></span> Messages
     <span class="nav-badge" *ngIf="(unreadCount$ | async) as count">{{ count }}</span>
   </a>
-  <a routerLink="/admin/blog" routerLinkActive="active" class="nav-item">
-    <span class="nav-icon"><i class="ri-edit-box-line"></i></span> Blog
+  <a routerLink="/admin/recherche" routerLinkActive="active" class="nav-item">
+    <span class="nav-icon"><i class="ri-search-eye-line"></i></span> Recherche active
   </a>
   <a routerLink="/admin/apropos" routerLinkActive="active" class="nav-item">
     <span class="nav-icon"><i class="ri-user-line"></i></span> Profil
@@ -31,9 +31,6 @@
   <div class="nav-section-label" style="margin-top:.8rem;">Données</div>
   <a routerLink="/admin/analytics" routerLinkActive="active" class="nav-item">
     <span class="nav-icon"><i class="ri-bar-chart-line"></i></span> Analytics
-  </a>
-  <a routerLink="/admin/temoignages" routerLinkActive="active" class="nav-item">
-    <span class="nav-icon"><i class="ri-chat-quote-line"></i></span> Témoignages
   </a>
   <a routerLink="/admin/competences" routerLinkActive="active" class="nav-item">
     <span class="nav-icon"><i class="ri-tools-line"></i></span> Compétences

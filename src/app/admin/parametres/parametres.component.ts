@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SettingsService } from '../../services/settings.service';
-import { forkJoin } from 'rxjs';
+import { forkJoin, finalize } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -45,13 +45,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
       title: 'Développeur Full Stack',
       description: "Passionné par la création d'applications web & mobiles modernes alliant performance, sécurité et expérience utilisateur.",
       cta1: 'Voir mes projets',
-      cta2: 'Me contacter',
-      stat1Val: '12+',
-      stat1Lbl: 'Projets réalisés',
-      stat2Val: '3+',
-      stat2Lbl: 'Années d\'expérience',
-      stat3Val: '20+',
-      stat3Lbl: 'Clients satisfaits'
+      cta2: 'Me contacter'
     },
     branding: {
       logoType: 'text', // 'text' or 'image'
@@ -104,7 +98,10 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   };
 
-  constructor(private settingsService: SettingsService) {}
+  constructor(
+    private settingsService: SettingsService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.startClock();
@@ -128,7 +125,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
 
   public loadSettings(): void {
     this.isLoading = true;
-    this.settingsService.getAllSettings().subscribe({
+    this.settingsService.getAllSettings().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (data) => {
         if (Object.keys(data).length > 0) {
           // Merge loaded settings with defaults
@@ -167,7 +164,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
         colors: this.settings.colors,
         display: this.settings.display
       };
-      this.settingsService.updateMultipleSettings(dataToSave).subscribe({
+      this.settingsService.updateMultipleSettings(dataToSave).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => this.showToast('Thème sauvegardé et appliqué sur le site !', 'success'),
         error: () => this.showToast('Erreur lors de la sauvegarde.', 'error')
       });
@@ -177,7 +174,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
     const sectionData = this.settings[section];
     if (!sectionData) return;
 
-    this.settingsService.updateSetting(section, sectionData).subscribe({
+    this.settingsService.updateSetting(section, sectionData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => this.showToast(`Paramètres ${section} sauvegardés !`, 'success'),
       error: () => this.showToast(`Erreur lors de la sauvegarde.`, 'error')
     });
@@ -185,7 +182,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
 
   saveAll(): void {
     this.isLoading = true;
-    this.settingsService.updateMultipleSettings(this.settings).subscribe({
+    this.settingsService.updateMultipleSettings(this.settings).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => {
         this.showToast('Tous les paramètres ont été sauvegardés !', 'success');
         this.isLoading = false;
@@ -279,7 +276,10 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
     this.toastMessage = msg;
     this.toastType = type;
     this.isToastVisible = true;
-    setTimeout(() => this.isToastVisible = false, 3000);
+    setTimeout(() => {
+      this.isToastVisible = false;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
   // Cursor logic
@@ -325,7 +325,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
     const uploadKey = `${section}.${key}`;
     this.uploadingAssets[uploadKey] = true;
 
-    this.settingsService.uploadSettingsAsset(file, key).subscribe({
+    this.settingsService.uploadSettingsAsset(file, key).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (asset) => {
         this.settings[section][key] = asset.url;
 
@@ -333,7 +333,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
           this.settings.branding.logoType = 'image';
         }
 
-        this.settingsService.updateSetting(section, this.settings[section]).subscribe({
+        this.settingsService.updateSetting(section, this.settings[section]).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
           next: () => {
             this.uploadingAssets[uploadKey] = false;
             this.showToast(`${label} mis à jour.`, 'success');
@@ -360,7 +360,7 @@ export class ParametresComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.settings.branding.favicon = this.settings.branding.logoImage;
-    this.settingsService.updateSetting('branding', this.settings.branding).subscribe({
+    this.settingsService.updateSetting('branding', this.settings.branding).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => this.showToast('Favicon généré depuis le logo.', 'success'),
       error: () => this.showToast('Erreur lors de la sauvegarde du favicon.', 'error')
     });

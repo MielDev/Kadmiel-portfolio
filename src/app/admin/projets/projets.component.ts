@@ -1,5 +1,6 @@
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ProjectService } from '../../services/project.service';
 import { Project } from '../../models/project.model';
@@ -45,6 +46,10 @@ export class ProjetsComponent implements OnInit {
   fYear = '';
   fGithubUrl = '';
   fDemoUrl = '';
+  fFeatured = false;
+  fContext = '';
+  fMyRole = '';
+  fOutcome = '';
   fImageFile: File | null = null;
   fImageUrl = '';
 
@@ -59,7 +64,8 @@ export class ProjetsComponent implements OnInit {
 
   constructor(
     private projectService: ProjectService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -69,7 +75,7 @@ export class ProjetsComponent implements OnInit {
   /* ─── DATA LOADING ─── */
   loadProjects() {
     this.loading = true;
-    this.projectService.getProjects().subscribe({
+    this.projectService.getProjects().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (data) => {
         this.projects = data;
         this.updateStats();
@@ -125,6 +131,10 @@ export class ProjetsComponent implements OnInit {
     this.fImageFile = null;
     this.fImageUrl = '';
     this.fStatus = 'live';
+    this.fFeatured = false;
+    this.fContext = '';
+    this.fMyRole = '';
+    this.fOutcome = '';
     this.isModalOpen = true;
   }
 
@@ -142,6 +152,10 @@ export class ProjetsComponent implements OnInit {
     this.fImageFile = null;
     this.fImageUrl = this.getImageUrl(p.image);
     this.fStatus = p.status || 'live';
+    this.fFeatured = Boolean(p.featured);
+    this.fContext = p.context || '';
+    this.fMyRole = p.my_role || '';
+    this.fOutcome = p.outcome || '';
     this.isModalOpen = true;
   }
 
@@ -152,6 +166,7 @@ export class ProjetsComponent implements OnInit {
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.fImageUrl = e.target.result;
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     }
@@ -180,6 +195,7 @@ export class ProjetsComponent implements OnInit {
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.fImageUrl = e.target.result;
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(selectedFile);
     }
@@ -211,6 +227,10 @@ export class ProjetsComponent implements OnInit {
     formData.append('cat', this.fCat);
     formData.append('tags', JSON.stringify(tagsArray));
     formData.append('status', this.fStatus);
+    formData.append('featured', this.fFeatured ? '1' : '0');
+    formData.append('context', this.fContext.trim());
+    formData.append('my_role', this.fMyRole.trim());
+    formData.append('outcome', this.fOutcome.trim());
     formData.append('year', this.fYear || new Date().getFullYear().toString());
     formData.append('github_url', this.fGithubUrl || '');
     formData.append('demo_url', this.fDemoUrl || '');
@@ -219,7 +239,7 @@ export class ProjetsComponent implements OnInit {
     }
 
     if (this.editingId) {
-      this.projectService.updateProject(this.editingId, formData).subscribe({
+      this.projectService.updateProject(this.editingId, formData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.showToast('Projet mis à jour avec succès.', 'success');
           this.loadProjects();
@@ -228,7 +248,7 @@ export class ProjetsComponent implements OnInit {
         error: () => this.showToast('Erreur lors de la mise à jour', 'error')
       });
     } else {
-      this.projectService.createProject(formData).subscribe({
+      this.projectService.createProject(formData).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.showToast('Nouveau projet créé !', 'success');
           this.loadProjects();
@@ -255,7 +275,7 @@ export class ProjetsComponent implements OnInit {
 
   confirmDelete() {
     if (this.deleteId) {
-      this.projectService.deleteProject(this.deleteId).subscribe({
+      this.projectService.deleteProject(this.deleteId).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: () => {
           this.showToast('Projet supprimé.', 'info');
           this.loadProjects();
@@ -285,11 +305,14 @@ export class ProjetsComponent implements OnInit {
     this.toast.msg = msg;
     this.toast.type = type;
     this.toast.show = true;
-    setTimeout(() => (this.toast.show = false), 3200);
+    setTimeout(() => {
+      this.toast.show = false;
+      this.cdr.markForCheck();
+    }, 3200);
   }
 
   incrementViewCount(id: number) {
-    this.projectService.incrementViewCount(id).subscribe({
+    this.projectService.incrementViewCount(id).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => {
         const project = this.projects.find(p => p.id === id);
         if (project) {

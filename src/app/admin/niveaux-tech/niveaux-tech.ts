@@ -1,9 +1,9 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TechnicalLevelService } from '../../services/technical-level.service';
 import { TechnicalLevel } from '../../models/technical-level.model';
-import { Subscription } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
 @Component({
   selector: 'app-niveaux-tech',
@@ -63,7 +63,10 @@ export class NiveauxTech implements OnInit, OnDestroy {
   private clockInterval: any;
   private subscriptions: Subscription = new Subscription();
 
-  constructor(private techService: TechnicalLevelService) {}
+  constructor(
+    private techService: TechnicalLevelService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.loadSkills();
@@ -77,7 +80,7 @@ export class NiveauxTech implements OnInit, OnDestroy {
 
   loadSkills() {
     this.subscriptions.add(
-      this.techService.getTechnicalLevels().subscribe(data => {
+      this.techService.getTechnicalLevels().pipe(finalize(() => this.cdr.markForCheck())).subscribe(data => {
         this.skills = data;
         this.applyFilters();
       })
@@ -166,12 +169,12 @@ export class NiveauxTech implements OnInit, OnDestroy {
     if (!this.formSkill.title) return;
 
     if (this.editingId) {
-      this.techService.updateTechnicalLevel(this.editingId, this.formSkill).subscribe(() => {
+      this.techService.updateTechnicalLevel(this.editingId, this.formSkill).pipe(finalize(() => this.cdr.markForCheck())).subscribe(() => {
         this.loadSkills();
         this.closeModal();
       });
     } else {
-      this.techService.createTechnicalLevel(this.formSkill).subscribe(() => {
+      this.techService.createTechnicalLevel(this.formSkill).pipe(finalize(() => this.cdr.markForCheck())).subscribe(() => {
         this.loadSkills();
         this.closeModal();
       });
@@ -190,7 +193,7 @@ export class NiveauxTech implements OnInit, OnDestroy {
 
   confirmDelete() {
     if (this.deleteId) {
-      this.techService.deleteTechnicalLevel(this.deleteId).subscribe(() => {
+      this.techService.deleteTechnicalLevel(this.deleteId).pipe(finalize(() => this.cdr.markForCheck())).subscribe(() => {
         this.loadSkills();
         this.closeDeleteModal();
       });

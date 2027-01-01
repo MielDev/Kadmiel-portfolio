@@ -19,13 +19,18 @@ export const routes: Routes = [
           import('./home/digital-folder/digital-folder.component').then((m) => m.DigitalFolderComponent),
       },
       {
-        path: 'admin/login',
-        loadComponent: () => import('./admin/auth/login/login.component').then((m) => m.LoginComponent),
+        path: 'mentions-legales',
+        title: 'Mentions légales | Kadmiel Tognon',
+        loadComponent: () => import('./home/legal/legal-notice.component').then((m) => m.LegalNoticeComponent),
       },
       {
-        path: 'testimonial/new',
-        loadComponent: () =>
-          import('./components/testimonial-form/testimonial-form').then((m) => m.TestimonialFormComponent),
+        path: 'confidentialite',
+        title: 'Politique de confidentialité | Kadmiel Tognon',
+        loadComponent: () => import('./home/legal/privacy.component').then((m) => m.PrivacyComponent),
+      },
+      {
+        path: 'admin/login',
+        loadComponent: () => import('./admin/auth/login/login.component').then((m) => m.LoginComponent),
       },
     ],
   },
@@ -66,16 +71,12 @@ export const routes: Routes = [
         loadComponent: () => import('./admin/messages/messages.component').then((m) => m.MessagesComponent),
       },
       {
-        path: 'blog',
-        loadComponent: () => import('./admin/blog/blog.component').then((m) => m.BlogComponent),
+        path: 'recherche',
+        loadComponent: () => import('./admin/recherche/recherche.component').then((m) => m.RechercheComponent),
       },
       {
         path: 'analytics',
         loadComponent: () => import('./admin/analytics/analytics.component').then((m) => m.AnalyticsComponent),
-      },
-      {
-        path: 'temoignages',
-        loadComponent: () => import('./admin/temoignages/temoignages.component').then((m) => m.TemoignagesComponent),
       },
       {
         path: 'parametres',

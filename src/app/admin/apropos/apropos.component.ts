@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { AboutService, About } from '../../services/about.service';
 import { environment } from '../../../environments/environment';
@@ -29,7 +30,8 @@ export class AproposComponent implements OnInit {
   };
 
   constructor(
-    private aboutService: AboutService
+    private aboutService: AboutService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -37,7 +39,7 @@ export class AproposComponent implements OnInit {
   }
 
   loadAbout(): void {
-    this.aboutService.getAbout().subscribe({
+    this.aboutService.getAbout().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (data) => {
         if (data) {
           this.about = data;
@@ -76,7 +78,7 @@ export class AproposComponent implements OnInit {
     // If it has an id, include it (though backend uses 'existing' check)
     if (this.about.id) aboutToSave.id = this.about.id;
 
-    this.aboutService.updateAbout(aboutToSave).subscribe({
+    this.aboutService.updateAbout(aboutToSave).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: (data) => {
         // Only update if data is returned, otherwise reload to be sure
         if (data) {
@@ -96,7 +98,7 @@ export class AproposComponent implements OnInit {
   onPhotoSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.aboutService.uploadPhoto(file).subscribe({
+      this.aboutService.uploadPhoto(file).pipe(finalize(() => this.cdr.markForCheck())).subscribe({
         next: (photoUrl) => {
           this.about.photo = photoUrl;
           alert('Photo mise à jour !');

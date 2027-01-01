@@ -42,6 +42,10 @@ export class AvailabilityService {
     );
   }
 
+  updateAvailability(availability: Availability): Observable<void> {
+    return this.http.put<ApiResponse<{ id: number }>>(this.apiUrl, availability).pipe(map(() => undefined));
+  }
+
   private normalizeTags(input: unknown): AvailabilityTag[] {
     if (Array.isArray(input)) {
       return input

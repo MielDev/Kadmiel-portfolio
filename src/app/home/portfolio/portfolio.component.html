@@ -5,12 +5,6 @@
   <i class="fa-solid fa-chevron-up"></i>
 </button>
 
-<!-- FLOATING CTA -->
-<div class="floating-cta" *ngIf="settings?.display?.floatingCv">
-  <a href="#contact" class="fcta-btn fcta-work"><i class="fa-solid fa-fire"></i> Travaillons ensemble</a>
-  <a *ngIf="heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="fcta-btn fcta-cv" download><i class="fa-solid fa-file-lines"></i> Télécharger mon CV</a>
-</div>
-
 <!-- NAV -->
 <nav>
   <div class="nav-logo">
@@ -20,16 +14,19 @@
       settings?.branding?.logoText }}</span>
   </div>
   <ul class="nav-links">
-    <li><a href="#hero">Accueil</a></li>
-    <li><a href="#about">À propos</a></li>
-    <li><a href="#skills">Compétences</a></li>
     <li><a href="#projects">Projets</a></li>
-    <li><a href="#experience">Expérience</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#experience">Parcours</a></li>
+    <li><a href="#about">À propos</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 
+  <a *ngIf="settings?.display?.floatingCv && heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="nav-cv" download data-analytics="nav_cv">
+    Mon CV
+  </a>
+
   <!-- THEME SWITCHER -->
-  <div style="position:relative; display:flex; align-items:center;">
+  <div class="theme-switch" style="position:relative; display:flex; align-items:center;">
     <button class="theme-trigger" (click)="toggleThemePanel()" title="Changer le thème" aria-label="Thème">
       <i class="fa-solid" [class.fa-sun]="!isDark" [class.fa-moon]="isDark"></i>
     </button>
@@ -75,12 +72,12 @@
 <!-- MOBILE MENU OVERLAY -->
 <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Navigation mobile">
   <div class="mobile-menu-inner">
-    <a href="#hero" class="mobile-link">Accueil</a>
-    <a href="#about" class="mobile-link">À propos</a>
-    <a href="#skills" class="mobile-link">Compétences</a>
     <a href="#projects" class="mobile-link">Projets</a>
-    <a href="#experience" class="mobile-link">Expérience</a>
+    <a href="#skills" class="mobile-link">Compétences</a>
+    <a href="#experience" class="mobile-link">Parcours</a>
+    <a href="#about" class="mobile-link">À propos</a>
     <a href="#contact" class="mobile-link">Contact</a>
+    <a *ngIf="settings?.display?.floatingCv && heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="mobile-link" download data-analytics="nav_cv">Mon CV</a>
     <div class="mobile-menu-divider"></div>
     <div class="mobile-menu-contact">
       <span><a [href]="'mailto:' + aboutData?.email">{{ aboutData?.email }}</a></span>
@@ -91,378 +88,179 @@
 
 <!-- ══════════ HERO ══════════ -->
 <section id="hero">
-  <div class="hero-grad"></div>
   <div class="hero-grid" *ngIf="settings?.display?.bgGrid"></div>
-  <div class="hero-orb-1" *ngIf="settings?.display?.animations"></div>
-  <div class="hero-orb-2" *ngIf="settings?.display?.animations"></div>
-  <div class="hero-content">
-    <div class="hero-eyebrow"> {{ settings?.hero?.eyebrow || heroData?.greeting }}</div>
-    <h1 class="hero-name">{{ settings?.hero?.name || heroData?.name }}</h1>
-    <div class="hero-role">{{ settings?.hero?.title || heroData?.role }}</div>
-    <p class="hero-desc">{{ settings?.hero?.description || heroData?.description }}</p>
-
-    <div class="hero-buttons">
-      <a href="#opportunities" class="btn btn-primary" data-analytics="hero_opportunities">
-        <span class="btn-dot"></span>
-        {{ settings?.hero?.cta1 || 'VOIR MA RECHERCHE' }}
-      </a>
-      <a href="#contact" class="btn btn-outline" data-analytics="hero_contact">
-        <span class="btn-icon"><i class="fa-solid fa-paper-plane"></i></span>
-        {{ settings?.hero?.cta2 || 'ME CONTACTER' }}
-      </a>
-      <a *ngIf="heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="btn btn-outline" download data-analytics="hero_cv">
-        <span class="btn-icon"><i class="fa-solid fa-file-lines"></i></span>
-        TÉLÉCHARGER CV
-      </a>
-    </div>
-
-    <div class="hero-stats">
-      <div class="stat">
-        <div class="stat-num">{{ settings?.hero?.stat1Val || heroData?.projects_count }}</div>
-        <div class="stat-label">{{ settings?.hero?.stat1Lbl || 'PROJETS RÉALISÉS' }}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">{{ settings?.hero?.stat2Val || heroData?.experience_years }}</div>
-        <div class="stat-label">{{ settings?.hero?.stat2Lbl || 'CERTIFICAT OBTENU' }}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">{{ settings?.hero?.stat3Val || heroData?.passion_icon }}</div>
-        <div class="stat-label">{{ settings?.hero?.stat3Lbl || 'ALTERNANCE RECHERCHÉE' }}</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ ABOUT ══════════ -->
-<section id="opportunities" *ngIf="availability">
   <div class="container">
-    <div class="opportunity-layout reveal">
-      <div class="opportunity-heading">
-        <div class="section-tag">// Recherche active</div>
-        <div class="opportunity-status">
-          <span class="opportunity-status-dot" aria-hidden="true"></span>
-          {{ availability.badge_text }}
-        </div>
-        <h2 class="section-title">{{ availability.headline }}</h2>
-        <div class="section-line"></div>
-      </div>
-
-      <div class="opportunity-content">
-        <p class="opportunity-description">{{ availability.description }}</p>
-        <ul class="opportunity-points" *ngIf="availability.tags.length">
-          <li *ngFor="let tag of availability.tags">
-            <i [class]="tag.icon || 'fa-solid fa-check'" aria-hidden="true"></i>
-            <span>{{ tag.text }}</span>
-          </li>
-        </ul>
-        <div class="opportunity-actions">
-          <a href="#contact" class="btn btn-primary" data-analytics="opportunity_contact">
-            <span class="btn-icon"><i class="fa-solid fa-paper-plane"></i></span>
-            {{ availability.primary_cta_text }}
-          </a>
-          <a [href]="getDownloadUrl(availability.secondary_cta_url)" target="_blank" rel="noopener" class="btn btn-outline" download data-analytics="opportunity_cv">
-            <span class="btn-icon"><i class="fa-solid fa-file-lines"></i></span>
-            {{ availability.secondary_cta_text }}
-          </a>
+    <div class="hero-layout" [class.no-photo]="!aboutData?.photo">
+      <div class="hero-content">
+        <div class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span>{{ settings?.hero?.eyebrow || heroData?.greeting }}</div>
+        <h1 class="hero-name">{{ settings?.hero?.name || heroData?.name }}</h1>
+        <p class="hero-role">{{ settings?.hero?.title || heroData?.role }}</p>
+        <p class="hero-desc">{{ settings?.hero?.description || heroData?.description }}</p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary" data-analytics="hero_projects">{{ settings?.hero?.cta1 || 'Voir mes projets' }}</a>
+          <a href="#contact" class="btn btn-outline" data-analytics="hero_contact">{{ settings?.hero?.cta2 || 'Me contacter' }}</a>
+          <a *ngIf="heroData?.cv" [href]="getDownloadUrl(heroData?.cv)" target="_blank" rel="noopener" class="hero-cv-link" download data-analytics="hero_cv">Télécharger mon CV</a>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="about">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-tag">// À propos</div>
-      <h2 class="section-title">Qui suis-<span>je</span> ?</h2>
-      <div class="section-line"></div>
-    </div>
-    <div class="about-grid reveal">
-      <div class="about-photo-wrap">
-        <div class="about-photo-ring">
-          <div class="about-photo-inner">
-            @if (aboutData?.photo) {
-            <img [src]="getAboutPhotoUrl(aboutData?.photo)" [alt]="aboutData?.name"
-              style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
-            } @else {
-            {{ aboutData?.name?.substring(0, 2)?.toUpperCase() }}
-            }
-          </div>
-        </div>
-        <div class="about-info-grid">
-          <div class="about-info-item">
-            <div class="about-info-label">Nom</div>
-            <div class="about-info-value">{{ aboutData?.name }}</div>
-          </div>
-          <div class="about-info-item">
-            <div class="about-info-label">Titre</div>
-            <div class="about-info-value">{{ aboutData?.title }}</div>
-          </div>
-          <div class="about-info-item">
-            <div class="about-info-label">Localisation</div>
-            <div class="about-info-value">{{ aboutData?.location }}</div>
-          </div>
-          <div class="about-info-item">
-            <div class="about-info-label">Nationalité</div>
-            <div class="about-info-value">{{ aboutData?.nationality }}</div>
-          </div>
-          <div class="about-info-item" style="grid-column: 1/-1;">
-            <div class="about-info-label">Email</div>
-            <div class="about-info-value"><a [href]="'mailto:' + aboutData?.email">{{ aboutData?.email }}</a></div>
-          </div>
-          <div class="about-info-item" style="grid-column: 1/-1;">
-            <div class="about-info-label">Téléphone</div>
-            <div class="about-info-value">{{ aboutData?.phone }}</div>
-          </div>
-        </div>
-        <div class="social-links" style="margin-top: 2.5rem;">
-          <a *ngIf="settings?.social?.linkedin" [href]="settings.social.linkedin" target="_blank" class="social-link linkedin" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-          <a *ngIf="settings?.social?.github" [href]="settings.social.github" target="_blank" class="social-link github" title="GitHub"><i class="fab fa-github"></i></a>
-          <a *ngIf="settings?.social?.twitter" [href]="settings.social.twitter" target="_blank" class="social-link twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
-          <a *ngIf="settings?.social?.instagram" [href]="settings.social.instagram" target="_blank" class="social-link instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
-          <a *ngIf="settings?.social?.whatsapp" [href]="settings.social.whatsapp" target="_blank" class="social-link whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-        </div>
-      </div>
-      <div class="about-text">
-        <div [innerHTML]="aboutData?.bio"></div>
-        <div class="about-interests">
-          @for (interest of aboutData?.interests; track $index) {
-          <span class="interest-tag">{{ interest }}</span>
-          }
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ SKILLS ══════════ -->
-<section id="skills">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-tag">// Compétences</div>
-      <h2 class="section-title">Mon <span>arsenal</span> tech</h2>
-      <div class="section-line"></div>
-    </div>
-    <!-- LOADING SKELETON SKILLS -->
-    <div class="skills-grid" *ngIf="isLoadingSkills">
-      <div class="skill-skeleton" *ngFor="let i of [1,2,3,4]">
-        <div class="skel skel-icon"></div>
-        <div class="skel skel-title"></div>
-        <div class="skel skel-desc"></div>
-        <div class="skel skel-tag"></div>
-      </div>
-    </div>
-
-    <div class="skills-grid reveal" *ngIf="!isLoadingSkills">
-      @for (skill of skills; track skill.id) {
-      <div class="skill-card">
-        <div class="skill-header">
-          <div class="skill-icon-box">
-            <i [class]="skill.icon"></i>
-          </div>
-          <div class="skill-name">{{ skill.title }}</div>
-        </div>
-        <div class="skill-desc">{{ skill.description }}</div>
-        <div class="skill-tags">
-          @for (tech of skill.technologies; track $index) {
-          <span class="skill-tag">{{ tech }}</span>
-          }
-        </div>
+      @if (aboutData?.photo) {
+      <div class="hero-photo">
+        <img [src]="getAboutPhotoUrl(aboutData?.photo)" [alt]="'Photo de ' + (aboutData?.name || 'profil')" fetchpriority="high">
       </div>
       }
     </div>
+
+    <!-- Fiche recrutement : l'essentiel en un coup d'œil (admin → Recherche active) -->
+    <ul class="hero-facts" *ngIf="availability?.tags?.length">
+      <li *ngFor="let tag of availability?.tags">
+        <i [class]="tag.icon || 'fa-solid fa-check'" aria-hidden="true"></i>
+        <span>{{ tag.text }}</span>
+      </li>
+    </ul>
   </div>
 </section>
 
-<!-- ══════════ PROJECTS ══════════ -->
+<!-- ══════════ PROJETS ══════════ -->
 <section id="projects">
   <div class="container">
-    <div class="reveal">
-      <div class="section-tag">// Réalisations</div>
-      <h2 class="section-title">Mes <span>projets</span></h2>
-      <div class="section-line"></div>
-    </div>
-    <!-- FILTRES TAGS -->
-    <div class="project-filters reveal" *ngIf="!isLoadingProjects && projects.length > 0">
-      <button
-        *ngFor="let tag of uniqueProjectTags"
-        class="filter-btn"
-        [class.active]="selectedTag === tag"
-        (click)="selectTag(tag)">
-        {{ tag }}
-      </button>
-    </div>
+    <h2 class="section-title reveal">Projets</h2>
 
-    <!-- LOADING SKELETON -->
-    <div class="projects-grid" *ngIf="isLoadingProjects">
-      <div class="project-skeleton" *ngFor="let i of [1,2,3]">
-        <div class="skel skel-thumb"></div>
-        <div class="skel-body">
-          <div class="skel skel-tag"></div>
-          <div class="skel skel-title"></div>
-          <div class="skel skel-desc"></div>
+    <div class="case-skeleton skel" *ngIf="isLoadingProjects" aria-hidden="true"></div>
+
+    <!-- Projets phares (choisis dans l'admin) -->
+    @for (project of featuredProjects; track project.id) {
+    <article class="case reveal">
+      <div class="case-media" *ngIf="project.image">
+        <img [src]="getImageUrl(project.image)" [alt]="'Aperçu de ' + project.title" loading="lazy" (error)="onImageError($event)">
+      </div>
+      <div class="case-head">
+        <div class="case-meta">{{ project.cat }}@if (project.cat && project.year) { · }{{ project.year }}</div>
+        <h3 class="case-name">{{ project.title }}</h3>
+        <p class="case-tech">{{ project.tags.join(', ') }}</p>
+        <div class="case-links">
+          @if (project.demo_url) {
+          <a [href]="project.demo_url" target="_blank" rel="noopener" class="btn btn-primary" data-analytics="project_demo"
+            (click)="incrementViewCount(project.id)">Voir le site</a>
+          }
+          @if (project.github_url) {
+          <a [href]="project.github_url" target="_blank" rel="noopener" class="btn btn-outline" data-analytics="project_github">Code source</a>
+          }
         </div>
       </div>
-    </div>
+      <div class="case-body">
+        @if (project.context || project.my_role || project.outcome) {
+        <dl>
+          @if (project.context) { <div><dt>Le besoin</dt><dd>{{ project.context }}</dd></div> }
+          @if (project.my_role) { <div><dt>Mon rôle</dt><dd>{{ project.my_role }}</dd></div> }
+          @if (project.outcome) { <div><dt>Le résultat</dt><dd>{{ project.outcome }}</dd></div> }
+        </dl>
+        } @else {
+        <p>{{ project.description }}</p>
+        }
+      </div>
+    </article>
+    }
 
-    <div class="projects-grid reveal" *ngIf="!isLoadingProjects">
-      @for (project of filteredProjects; track project.id) {
-      <div class="project-card">
-        <div class="project-thumb">
-          <img [src]="getImageUrl(project.image)" [alt]="project.title" class="project-thumb-img" (error)="onImageError($event)">
-          <div class="project-year">{{ project.year }}</div>
-          <div class="project-status" [ngClass]="{
-              's-live': project.status === 'live' || !project.status,
-              's-pause': project.status === 'pause',
-              's-dev': project.status === 'archive'
-            }">
-            <div class="s-dot"></div>
-            {{ project.status === 'live' || !project.status ? 'En ligne' : project.status === 'pause' ? 'En pause' :
-            'Archive' }}
-          </div>
+    @if (otherProjects.length) {
+    <h3 class="sub-title reveal" *ngIf="featuredProjects.length">Autres projets</h3>
+    <ul class="project-list reveal">
+      @for (project of otherProjects; track project.id) {
+      <li>
+        <div class="project-list-year">{{ project.year }}</div>
+        <div>
+          <h4>{{ project.title }}</h4>
+          <p>{{ project.description }}</p>
+          <p class="project-list-tech">{{ project.tags.join(', ') }}</p>
         </div>
-        <div class="project-body">
-          <div class="project-tags">
-            @for (tag of project.tags; track $index) {
-            <span class="project-tag-badge">{{ tag }}</span>
-            }
-          </div>
-          <div class="project-name">{{ project.title }}</div>
-          <div class="project-desc">{{ project.description }}</div>
+        <div class="project-list-links">
+          @if (project.demo_url) {
+          <a [href]="project.demo_url" target="_blank" rel="noopener" data-analytics="project_demo"
+            (click)="incrementViewCount(project.id)">Voir le site<span class="sr-only"> : {{ project.title }}</span></a>
+          }
+          @if (project.github_url) {
+          <a [href]="project.github_url" target="_blank" rel="noopener" data-analytics="project_github">Code source<span class="sr-only"> : {{ project.title }}</span></a>
+          }
+        </div>
+      </li>
+      }
+    </ul>
+    }
+  </div>
+</section>
 
-          <div class="project-links">
-            @if (project.demo_url) {
-            <a [href]="project.demo_url" target="_blank" class="project-link demo" data-analytics="project_demo"
-              (click)="incrementViewCount(project.id)">
-              <i class="ri-external-link-line"></i> Demo
-            </a>
-            }
-            @if (project.github_url) {
-            <a [href]="project.github_url" target="_blank" class="project-link github" data-analytics="project_github">
-              <i class="ri-github-line"></i> GitHub
-            </a>
-            }
-          </div>
+<!-- ══════════ COMPÉTENCES ══════════ -->
+<section id="skills">
+  <div class="container">
+    <h2 class="section-title reveal">Compétences</h2>
+    <div class="skill-rows reveal">
+      @for (skill of sortedSkills; track skill.id) {
+      <div class="skill-row">
+        <h3>{{ skill.title }}</h3>
+        <div>
+          <p class="skill-tech">{{ (skill.technologies || []).join(', ') }}</p>
+          @if (projectsUsing(skill); as used) {
+          <p class="skill-proof">{{ used.length ? 'Utilisé dans : ' + used.join(', ') : skill.description }}</p>
+          }
         </div>
       </div>
       }
     </div>
+
+    @if (softSkills.length) {
+    <h3 class="sub-title reveal">Savoir-être et langues</h3>
+    <ul class="soft-list reveal">
+      @for (level of softSkills; track level.id) {
+      <li><strong>{{ level.title }}</strong>@if (level.description) {<span>{{ level.description }}</span>}</li>
+      }
+    </ul>
+    }
   </div>
 </section>
 
-<!-- ══════════ EXPERIENCE ══════════ -->
+<!-- ══════════ PARCOURS ══════════ -->
 <section id="experience">
   <div class="container">
-    <div class="reveal">
-      <div class="section-tag">// Expérience</div>
-      <h2 class="section-title">Mon <span>parcours</span></h2>
-      <div class="section-line"></div>
-    </div>
-    <div class="timeline reveal">
-      @for (exp of experiences; track exp.id; let first = $first) {
-      <div class="tl-item">
-        <div class="tl-dot" [class.active]="exp.current === 1 || first"></div>
-        <div class="tl-card">
-          <div class="tl-header">
-            <div class="tl-company">
-              @if (exp.image) {
-              <img [src]="getPhotoUrl(exp.image)" [alt]="exp.company" class="tl-logo" (error)="onImageError($event)">
-              }
-              <span>{{ exp.company }}</span>
-            </div>
-            <div class="tl-date">
-              {{ exp.start_date | date:'MM/yyyy' }} – {{ exp.current === 1 ? 'Présent' : (exp.end_date | date:'MM/yyyy')
-              }}
-            </div>
-          </div>
-          <div class="tl-role">{{ exp.title }}</div>
-          <div class="tl-location">
-            <i class="ri-map-pin-line"></i> {{ exp.location }}
-          </div>
-          <ul class="tl-tasks">
-            @for (task of exp.description; track $index) {
-            <li>{{ task }}</li>
+    <h2 class="section-title reveal">Parcours</h2>
+    <div class="path-grid reveal">
+      @for (column of pathColumns; track column.title) {
+      @if (column.items.length) {
+      <div>
+        <h3 class="sub-title">{{ column.title }}</h3>
+        @for (exp of column.items; track exp.id) {
+        <article class="path-item">
+          <div class="path-date">{{ exp.start_date | date:'MM/yyyy' }} – {{ exp.current === 1 ? 'Présent' : (exp.end_date | date:'MM/yyyy') }}</div>
+          <h4>{{ exp.title }}</h4>
+          <div class="path-place">
+            @if (exp.image) {
+            <img [src]="getPhotoUrl(exp.image)" alt="" class="path-logo" (error)="onImageError($event)">
             }
+            {{ exp.company }}, {{ exp.location }}
+          </div>
+          <ul>
+            @for (task of exp.description; track $index) { <li>{{ task }}</li> }
           </ul>
-          @if (exp.digital_folder_url) {
-          <a [href]="exp.digital_folder_url" target="_blank" rel="noopener" class="tl-digital-folder">
-            <i class="fa-solid fa-folder-open"></i>
-            Dossier numérique
-          </a>
-          } @else if (isDigitalFolderFormation(exp)) {
-          <a routerLink="/dossier-numerique-cs-sno" class="tl-digital-folder">
-            <i class="fa-solid fa-folder-open"></i>
-            Dossier numérique
-          </a>
+          @if (exp.digital_folder_url?.startsWith('/') || (!exp.digital_folder_url && isDigitalFolderFormation(exp))) {
+          <a [routerLink]="exp.digital_folder_url || '/dossier-numerique-cs-sno'" class="text-link">Voir mon dossier numérique</a>
+          } @else if (exp.digital_folder_url) {
+          <a [href]="exp.digital_folder_url" target="_blank" rel="noopener" class="text-link">Voir mon dossier numérique</a>
           }
-        </div>
+        </article>
+        }
       </div>
+      }
       }
     </div>
   </div>
 </section>
 
-<!-- ══════════ CV INTERACTIF / SKILL BARS ══════════ -->
-<section id="cv">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-tag">// CV Interactif</div>
-      <h2 class="section-title">Mes <span>niveaux</span> techniques</h2>
-      <div class="section-line"></div>
-    </div>
-    <div class="cv-grid reveal">
-      <div>
-        <div class="cv-col-title"><i class="fa-solid fa-bolt"></i> Hard Skills</div>
-        @for (level of technicalLevels; track level.id; let idx = $index) {
-        @if (level.type === 'hard' && level.percent !== null && level.percent >= 50) {
-        <div class="skill-bar-item">
-          <div class="skill-bar-header"><span class="skill-bar-name">{{ level.title }}</span><span
-              class="skill-bar-pct">{{ level.percent }}%</span></div>
-          <div class="skill-bar-track">
-            <div class="skill-bar-fill" [style.--target-width]="level.percent + '%'" [style.--i]="idx"></div>
-          </div>
-        </div>
-        }
-        }
-      </div>
-      <div>
-        <div class="cv-col-title"><i class="fa-solid fa-brain"></i> Soft Skills</div>
-        @for (level of technicalLevels; track level.id) {
-        @if (level.type === 'soft' && level.description) {
-        <div class="soft-skill-item">
-          <div class="soft-skill-icon">
-            @if (level.icon && (level.icon.includes('fa-') || level.icon.startsWith('bx') ||
-            level.icon.startsWith('ri-') || level.icon.startsWith('bi'))) {
-            <i [class]="level.icon"></i>
-            } @else {
-            {{ level.icon }}
-            }
-          </div>
-          <div>
-            <div class="soft-skill-name">{{ level.title }}</div>
-            <div class="soft-skill-desc">{{ level.description }}</div>
-          </div>
-        </div>
-        }
-        }
-        <div class="certif-grid">
-          @for (level of technicalLevels; track level.id) {
-          @if (level.type === 'soft' && !level.description) {
-          <div class="certif-badge">
-            <span class="certif-icon">
-              @if (level.icon && (level.icon.includes('fa-') || level.icon.startsWith('bx') ||
-              level.icon.startsWith('ri-') || level.icon.startsWith('bi'))) {
-              <i [class]="level.icon"></i>
-              } @else {
-              {{ level.icon }}
-              }
-            </span>
-            {{ level.title }}
-          </div>
-          }
-          }
-        </div>
-      </div>
+<!-- ══════════ À PROPOS ══════════ -->
+<section id="about">
+  <div class="container about-layout reveal">
+    <h2 class="section-title">À propos</h2>
+    <div class="about-text">
+      <div [innerHTML]="aboutData?.bio"></div>
+      @if (aboutData?.interests?.length) {
+      <p class="about-interests"><strong>En dehors du code :</strong> {{ aboutData?.interests?.join(', ') }}</p>
+      }
     </div>
   </div>
 </section>
@@ -470,42 +268,24 @@
 <!-- ══════════ CONTACT ══════════ -->
 <section id="contact">
   <div class="container">
-    <div class="reveal">
-      <div class="section-tag">// Contact</div>
-      <h2 class="section-title">Un <span>projet</span> en tête ?</h2>
-      <div class="section-line"></div>
-    </div>
     <div class="contact-grid reveal">
       <div class="contact-info">
-        <p>N'hésitez pas à me contacter pour discuter de votre projet ou pour toute autre question. Je transforme vos
-          idées en solutions digitales performantes et innovantes.</p>
-        <div class="contact-item">
-          <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
-          <div>
-            <div class="contact-item-label">Adresse</div>
-            <div class="contact-item-val">{{ aboutData?.location }}</div>
-          </div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
-          <div>
-            <div class="contact-item-label">Téléphone</div>
-            <div class="contact-item-val">{{ aboutData?.phone }}</div>
-          </div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
-          <div>
-            <div class="contact-item-label">Email</div>
-            <div class="contact-item-val"><a [href]="'mailto:' + aboutData?.email">{{ aboutData?.email }}</a></div>
-          </div>
-        </div>
-        <div class="social-links" style="margin-top: 2rem;">
-          <a *ngIf="settings?.social?.linkedin" [href]="settings.social.linkedin" target="_blank" class="social-link linkedin" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-          <a *ngIf="settings?.social?.github" [href]="settings.social.github" target="_blank" class="social-link github" title="GitHub"><i class="fab fa-github"></i></a>
-          <a *ngIf="settings?.social?.twitter" [href]="settings.social.twitter" target="_blank" class="social-link twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
-          <a *ngIf="settings?.social?.instagram" [href]="settings.social.instagram" target="_blank" class="social-link instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
-          <a *ngIf="settings?.social?.whatsapp" [href]="settings.social.whatsapp" target="_blank" class="social-link whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <h2 class="section-title">{{ availability?.headline || 'Me contacter' }}</h2>
+        <p>{{ availability?.description || 'Écrivez-moi pour une alternance, un projet ou une question.' }}</p>
+        <ul class="contact-list">
+          <li><i class="fa-solid fa-envelope" aria-hidden="true"></i><a [href]="'mailto:' + aboutData?.email">{{ aboutData?.email }}</a></li>
+          <li><i class="fa-solid fa-phone" aria-hidden="true"></i><a [href]="'tel:' + aboutData?.phone">{{ aboutData?.phone }}</a></li>
+          <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ aboutData?.location }}</li>
+          @if (availability?.secondary_cta_url) {
+          <li><i class="fa-solid fa-file-lines" aria-hidden="true"></i><a [href]="getDownloadUrl(availability?.secondary_cta_url)" target="_blank" rel="noopener" download data-analytics="opportunity_cv">{{ availability?.secondary_cta_text }}</a></li>
+          }
+        </ul>
+        <div class="social-links">
+        <a *ngIf="settings?.social?.linkedin" [href]="settings.social.linkedin" target="_blank" class="social-link linkedin" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a *ngIf="settings?.social?.github" [href]="settings.social.github" target="_blank" class="social-link github" title="GitHub"><i class="fab fa-github"></i></a>
+        <a *ngIf="settings?.social?.twitter" [href]="settings.social.twitter" target="_blank" class="social-link twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        <a *ngIf="settings?.social?.instagram" [href]="settings.social.instagram" target="_blank" class="social-link instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <a *ngIf="settings?.social?.whatsapp" [href]="settings.social.whatsapp" target="_blank" class="social-link whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
         </div>
       </div>
       <form class="contact-form" (ngSubmit)="onSubmitContact()" #contactForm="ngForm">
@@ -523,26 +303,30 @@
         }
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Votre nom</label>
-            <input type="text" class="form-input" name="name" [(ngModel)]="contact.name" required
+            <label class="form-label" for="contact-name">Votre nom</label>
+            <input type="text" class="form-input" id="contact-name" name="name" [(ngModel)]="contact.name" required
               placeholder="Jean Dupont">
           </div>
           <div class="form-group">
-            <label class="form-label">Votre email</label>
-            <input type="email" class="form-input" name="email" [(ngModel)]="contact.email" required
+            <label class="form-label" for="contact-email">Votre email</label>
+            <input type="email" class="form-input" id="contact-email" name="email" [(ngModel)]="contact.email" required
               placeholder="jean@email.com">
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Sujet</label>
-          <input type="text" class="form-input" name="subject" [(ngModel)]="contact.subject" required
+          <label class="form-label" for="contact-subject">Sujet</label>
+          <input type="text" class="form-input" id="contact-subject" name="subject" [(ngModel)]="contact.subject" required
             placeholder="Mon projet web...">
         </div>
         <div class="form-group">
-          <label class="form-label">Votre message</label>
-          <textarea class="form-textarea" name="message" [(ngModel)]="contact.message" required
+          <label class="form-label" for="contact-message">Votre message</label>
+          <textarea class="form-textarea" id="contact-message" name="message" [(ngModel)]="contact.message" required
             placeholder="Décrivez votre projet ou votre demande..."></textarea>
         </div>
+        <p class="form-privacy">
+          Vos informations servent uniquement à vous répondre. Elles sont conservées 24 mois au maximum.
+          <a routerLink="/confidentialite">En savoir plus sur vos données</a>
+        </p>
         <button type="submit" class="btn-submit" [disabled]="isSubmitting || !contactForm.form.valid"
           data-analytics="contact_submit_btn">
           <span *ngIf="isSubmitting"><i class="fa-solid fa-hourglass-half"></i> Envoi en cours...</span>
@@ -556,40 +340,23 @@
 <!-- FOOTER -->
 <footer>
   <div class="container">
-    <div
-      style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem;">
-      <div
-        style="font-family:var(--font-title, 'Orbitron', sans-serif);font-size:1.2rem;font-weight:900; display: flex; align-items: center; justify-content: center;">
+    <div class="footer-top">
+      <div class="nav-logo">
         <img *ngIf="settings?.branding?.logoType === 'image' && settings?.branding?.logoImage"
-          [src]="getBrandingAssetUrl(settings.branding.logoImage)" style="max-height: 40px; width: auto; object-fit: contain;">
-        <span *ngIf="settings?.branding?.logoType !== 'image' || !settings?.branding?.logoImage"
-          style="background:linear-gradient(90deg,var(--red),var(--violet));-webkit-background-clip: text;background-clip: text;-webkit-text-fill-color: transparent;">{{
-          settings?.branding?.logoText || 'KT.' }}</span>
+          [src]="getBrandingAssetUrl(settings.branding.logoImage)" [alt]="settings?.branding?.fullName || 'Logo'" class="footer-logo-img">
+        <span *ngIf="settings?.branding?.logoType !== 'image' || !settings?.branding?.logoImage">{{ settings?.branding?.logoText || 'KT.' }}</span>
       </div>
-      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
-        <a href="#hero"
-          style="color:#6B7280;text-decoration:none;font-family:'Syne',sans-serif;font-size:0.75rem;transition:color 0.2s;"
-          onmouseover="this.style.color='#E5E7EB'" onmouseout="this.style.color='#6B7280'">Accueil</a>
-        <a href="#projects"
-          style="color:#6B7280;text-decoration:none;font-family:'Syne',sans-serif;font-size:0.75rem;transition:color 0.2s;"
-          onmouseover="this.style.color='#E5E7EB'" onmouseout="this.style.color='#6B7280'">Projets</a>
-        <a href="#contact"
-          style="color:#6B7280;text-decoration:none;font-family:'Syne',sans-serif;font-size:0.75rem;transition:color 0.2s;"
-          onmouseover="this.style.color='#E5E7EB'" onmouseout="this.style.color='#6B7280'">Contact</a>
-      </div>
-      <div class="social-links" style="margin-top: 0; gap: 0.8rem;">
-        <a *ngIf="settings?.social?.linkedin" [href]="settings.social.linkedin" target="_blank" class="social-link linkedin" style="width:32px; height:32px; font-size:0.9rem;" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a *ngIf="settings?.social?.github" [href]="settings.social.github" target="_blank" class="social-link github" style="width:32px; height:32px; font-size:0.9rem;" title="GitHub"><i class="fab fa-github"></i></a>
-        <a *ngIf="settings?.social?.twitter" [href]="settings.social.twitter" target="_blank" class="social-link twitter" style="width:32px; height:32px; font-size:0.9rem;" title="Twitter"><i class="fab fa-twitter"></i></a>
-        <a *ngIf="settings?.social?.instagram" [href]="settings.social.instagram" target="_blank" class="social-link instagram" style="width:32px; height:32px; font-size:0.9rem;" title="Instagram"><i class="fab fa-instagram"></i></a>
-        <a *ngIf="settings?.social?.whatsapp" [href]="settings.social.whatsapp" target="_blank" class="social-link whatsapp" style="width:32px; height:32px; font-size:0.9rem;" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      <div class="footer-links">
+        <a href="#projects">Projets</a>
+        <a href="#contact">Contact</a>
+        <a routerLink="/mentions-legales">Mentions légales</a>
+        <a routerLink="/confidentialite">Confidentialité</a>
+        <button type="button" class="footer-link-btn" (click)="openCookiePreferences()">Gérer les cookies</button>
       </div>
     </div>
-    <div
-      style="border-top:1px solid rgba(255,255,255,0.06);padding-top:1.2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
-      <p style="font-size:0.78rem;color:#6B7280;">© {{ currentYear }} <strong>{{ settings?.branding?.fullName}}</strong> — {{ settings?.branding?.footerRights || 'Tous droits réservés.' }}</p>
-      <p style="font-size:0.72rem;color:#6B7280;font-family:'Syne',sans-serif;">Développé avec <i class="fa-solid fa-heart"></i> &amp; <i class="fa-solid fa-mug-saucer"></i> · <span
-            style="color:#7C3AED;">{{ settings?.branding?.location  }}</span></p>
-    </div>
+    <p class="footer-copy">
+      © {{ currentYear }} {{ settings?.branding?.fullName }} — {{ settings?.branding?.footerRights || 'Tous droits réservés.' }}
+      <span *ngIf="settings?.branding?.location">· {{ settings.branding.location }}</span>
+    </p>
   </div>
 </footer>
